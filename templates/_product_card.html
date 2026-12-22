@@ -1,0 +1,62 @@
+{# Reusable product card partial expecting `p` and `wishlist_ids` #}
+<article class="product-card reveal">
+  <div class="product-media">
+    <a href="{{ url_for('product_detail', product_id=p.product_id) }}">
+      <img src="{{ url_for('static', filename='images/' + p.image) }}" alt="{{ p.name }}" loading="lazy" />
+    </a>
+    <div class="product-badges">
+      {% if p.is_best_seller %}
+        <span class="tag-pill tag-maroon">Best Seller</span>
+      {% elif p.is_new_arrival %}
+        <span class="tag-pill tag-gold">New Arrival</span>
+      {% elif p.is_featured %}
+        <span class="tag-pill tag-maroon">Featured</span>
+      {% endif %}
+      {% if p.stock <= 0 %}
+        <span class="tag-pill tag-muted">Sold Out</span>
+      {% elif p.stock <= 3 %}
+        <span class="tag-pill tag-gold">Only {{ p.stock }} Left</span>
+      {% endif %}
+    </div>
+    <button
+      type="button"
+      class="wishlist-btn {% if p.product_id in wishlist_ids %}active{% endif %}"
+      data-wishlist-toggle="{{ p.product_id }}"
+      aria-label="Toggle wishlist for {{ p.name }}"
+      aria-pressed="{{ 'true' if p.product_id in wishlist_ids else 'false' }}"
+      title="Save to Wishlist"
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+        <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="product-body">
+    <span class="product-cat">{{ p.category }}</span>
+    <a href="{{ url_for('product_detail', product_id=p.product_id) }}" class="product-title">{{ p.name }}</a>
+    <p class="product-desc">{{ p.description }}</p>
+
+    <div class="product-meta">
+      <span class="product-price">{{ p.price | inr }}</span>
+      {% if p.stock <= 0 %}
+        <span class="stock-label out">Out of stock</span>
+      {% elif p.stock <= 3 %}
+        <span class="stock-label low">{{ p.stock }} in stock</span>
+      {% else %}
+        <span class="stock-label">{{ p.stock }} available</span>
+      {% endif %}
+    </div>
+
+    <div class="product-actions">
+      <button
+        type="button"
+        class="btn btn-primary btn-sm btn-block"
+        data-add-to-cart="{{ p.product_id }}"
+        {% if p.stock <= 0 %}disabled{% endif %}
+      >
+        {% if p.stock <= 0 %}Unavailable{% else %}Add to Cart{% endif %}
+      </button>
+    </div>
+  </div>
+</article>

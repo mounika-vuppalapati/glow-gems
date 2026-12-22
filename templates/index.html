@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}GLOW GEMS — Where Tradition Meets Elegance | South Indian Bridal Jewellery{% endblock %}
+
+{% block content %}
+<!-- Grand Bridal Hero Banner -->
+<section class="hero">
+  <img src="{{ url_for('static', filename='images/hero_jewellery.jpg') }}" alt="Ornate 22K antique gold South Indian temple jewellery arranged on deep maroon velvet" class="hero-bg" />
+  <div class="hero-scrim"></div>
+  <div class="container">
+    <div class="hero-content">
+      <span class="hero-badge">✦ Heritage Bridal Couture</span>
+      <h1 class="hero-title">Where Tradition<br /><span>Meets Elegance</span></h1>
+      <p class="hero-desc">
+        Heirloom-quality 22K antique temple harams, Kemp-encrusted chokers, kasu malas, and complete South Indian bridal suites — sculpted by master karigars for life’s most sacred muhurthams.
+      </p>
+      <div class="hero-cta">
+        <a href="{{ url_for('collections') }}" class="btn btn-gold btn-lg">Explore Collections</a>
+        <a href="{{ url_for('quiz') }}" class="btn btn-outline-light btn-lg">Play Jewellery Quiz</a>
+      </div>
+      <div class="hero-trust">
+        <div><strong>916 BIS</strong>Hallmarked 22K Gold</div>
+        <div><strong>{{ total_products }}+</strong>Signature Heirlooms</div>
+        <div><strong>9</strong>Traditional Categories</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Heritage Promise Strip -->
+<section class="promise-strip">
+  <div class="container promise-grid">
+    <div class="promise-item">
+      <div class="promise-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 17l-6.5 4 2-7.5L2 9h7l3-7z"/></svg>
+      </div>
+      <div><h4>Authentic Nakshi Art</h4><p>Hand-sculpted temple motifs</p></div>
+    </div>
+    <div class="promise-item">
+      <div class="promise-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div><h4>22K Purity Assurance</h4><p>BIS Hallmarked finish</p></div>
+    </div>
+    <div class="promise-item">
+      <div class="promise-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3zm0 0a3 3 0 1 0-3-3c0 2 3 3 3 3z"/></svg>
+      </div>
+      <div><h4>10% Quiz Privilege</h4><p>Instant personal coupon code</p></div>
+    </div>
+    <div class="promise-item">
+      <div class="promise-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+      </div>
+      <div><h4>Bridal Velvet Packaging</h4><p>Presentation-ready keepsake box</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Collections -->
+<section class="section-pad">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Curated Categories</span>
+      <h2 class="section-heading">Signature South Indian Collections</h2>
+      <p class="section-sub">Explore nine timeless categories inspired by Kanchipuram, Thanjavur, Madurai, and Mysore royal wedding traditions.</p>
+      <div class="ornament-divider">✦</div>
+    </div>
+
+    <div class="category-grid">
+      {% for cat in categories %}
+        <a href="{{ url_for('collections', category=cat.name) }}" class="category-card reveal">
+          <img src="{{ url_for('static', filename='images/' + cat.image) }}" alt="{{ cat.name }}" loading="lazy" />
+          <div class="category-card-body">
+            <h3>{{ cat.name }}</h3>
+            <p>{{ cat.subtitle }}</p>
+            <span class="category-explore">Shop Now →</span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Best-Selling Treasures -->
+<section class="section-pad bg-white">
+  <div class="container">
+    <div class="section-header-row">
+      <div>
+        <span class="eyebrow eyebrow-left">Most Cherished</span>
+        <h2 class="section-heading">Best-Selling Bridal Treasures</h2>
+      </div>
+      <a href="{{ url_for('collections', tag='best') }}" class="btn btn-outline">View All Best Sellers →</a>
+    </div>
+
+    <div class="product-grid">
+      {% for p in best_sellers %}
+        {% include "_product_card.html" %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Special Quiz & 10% Coupon Banner -->
+<section class="section-pad-sm">
+  <div class="container">
+    <div class="quiz-banner reveal">
+      <div class="quiz-banner-copy">
+        <span class="eyebrow eyebrow-left" style="color:var(--gold-light);">Royal Bridal Privilege</span>
+        <h2>Discover Your Signature<br /><span>Temple Style</span> &amp; Save 10%</h2>
+        <p>
+          Answer five delightful questions about your wedding aesthetic, sacred motifs, and silk pairings. Receive a tailored GLOW GEMS recommendation and unlock an instant 10% demo coupon saved to your profile.
+        </p>
+        <div style="display:flex; gap:0.85rem; flex-wrap:wrap;">
+          <a href="{{ url_for('quiz') }}" class="btn btn-gold btn-lg">Start Style Quiz</a>
+          {% if active_coupon %}
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-light btn-lg">View My Coupon</a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="quiz-banner-visual">
+        <img src="{{ url_for('static', filename='images/bridal_set.jpg') }}" alt="South Indian bridal jewellery suite" />
+        <div class="quiz-coupon-chip">
+          <div>
+            <span style="font-size:0.7rem; text-transform:uppercase; letter-spacing:0.12em; color:var(--ink-muted); font-weight:700;">Exclusive Reward</span>
+            <div><strong>10% OFF</strong></div>
+          </div>
+          <span class="status-pill status-confirmed">Backend Verified</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- New Arrivals -->
+<section class="section-pad">
+  <div class="container">
+    <div class="section-header-row">
+      <div>
+        <span class="eyebrow eyebrow-left">Fresh from the Atelier</span>
+        <h2 class="section-heading">New Arrivals</h2>
+      </div>
+      <a href="{{ url_for('collections', tag='new') }}" class="btn btn-outline">Explore New Arrivals →</a>
+    </div>
+
+    <div class="product-grid">
+      {% for p in new_arrivals %}
+        {% include "_product_card.html" %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Heritage Craftsmanship Story -->
+<section class="section-pad bg-cream-deep">
+  <div class="container split-grid">
+    <div class="split-media reveal">
+      <img src="{{ url_for('static', filename='images/heritage_craft.jpg') }}" alt="Master South Indian goldsmith engraving temple motifs" />
+    </div>
+    <div class="reveal">
+      <span class="eyebrow eyebrow-left">Our Heritage</span>
+      <h2 class="section-heading">Crafted by Generations of Temple Goldsmiths</h2>
+      <p style="margin-top:1rem; color:var(--ink-soft);">
+        Every GLOW GEMS ornament begins as a hand-drawn temple motif inspired by centuries-old Dravidian sculptures, peacock carvings, and blooming lotus reliefs. Our artisans shape each Kemp stone setting and pearl cluster with unwavering devotion.
+      </p>
+      <blockquote class="split-quote">
+        “True bridal jewellery is never merely worn — it is blessed, remembered, and passed from mother to daughter with eternal warmth.”
+      </blockquote>
+      <div style="display:flex; gap:0.85rem; flex-wrap:wrap;">
+        <a href="{{ url_for('about') }}" class="btn btn-primary">Read Our Story</a>
+        <a href="{{ url_for('contact') }}" class="btn btn-outline">Book Bridal Consultation</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

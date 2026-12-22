@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Login — GLOW GEMS{% endblock %}
+
+{% block content %}
+<section class="section-pad">
+  <div class="container auth-wrapper">
+    <div class="auth-card">
+      <div style="text-align:center; margin-bottom:1.75rem;">
+        <span class="eyebrow">Welcome Back</span>
+        <h1 class="font-display" style="font-size:2.35rem; color:var(--maroon-deep);">Sign In to GLOW GEMS</h1>
+        <p style="font-size:0.88rem; color:var(--ink-muted); margin-top:0.3rem;">Access your wishlist, shopping cart, saved quiz coupon, and order history.</p>
+      </div>
+
+      <form method="POST" action="{{ url_for('login') }}">
+        <input type="hidden" name="next" value="{{ next_url }}" />
+        <div class="form-group">
+          <label for="login-email" class="form-label">Email Address</label>
+          <input type="email" id="login-email" name="email" class="form-control" placeholder="you@example.com" required autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="login-password" class="form-label">Password</label>
+          <input type="password" id="login-password" name="password" class="form-control" placeholder="Enter your password" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:0.5rem;">Sign In</button>
+      </form>
+
+      <div style="text-align:center; margin-top:1.5rem; padding-top:1.25rem; border-top:1px solid var(--gold-border); font-size:0.88rem;">
+        New to GLOW GEMS?
+        <a href="{{ url_for('register') }}" style="color:var(--maroon); font-weight:700;">Create an account</a>
+        <div style="margin-top:0.65rem; font-size:0.8rem; color:var(--ink-muted);">
+          Administrator? <a href="{{ url_for('admin_login') }}" style="color:var(--gold-dark); font-weight:600;">Go to Admin Login →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

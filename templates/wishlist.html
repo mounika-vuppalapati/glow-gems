@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}My Wishlist — GLOW GEMS{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumbs"><a href="{{ url_for('home') }}">Home</a> <span>/</span> <span>Wishlist</span></div>
+    <h1>Your Bridal Wishlist</h1>
+    <p>Keep your favourite South Indian heirlooms close and move them to your shopping cart whenever you are ready.</p>
+  </div>
+</section>
+
+<section class="section-pad-sm">
+  <div class="container">
+    {% if items %}
+      <div class="product-grid">
+        {% for item in items %}
+          {% set p = item.product %}
+          <article class="product-card" id="wish-card-{{ p.product_id }}">
+            <div class="product-media">
+              <a href="{{ url_for('product_detail', product_id=p.product_id) }}">
+                <img src="{{ url_for('static', filename='images/' + p.image) }}" alt="{{ p.name }}" />
+              </a>
+              <button
+                type="button"
+                class="wishlist-btn active"
+                data-wishlist-remove="{{ p.product_id }}"
+                title="Remove from Wishlist"
+                aria-label="Remove {{ p.name }} from wishlist"
+              >&times;</button>
+            </div>
+            <div class="product-body">
+              <span class="product-cat">{{ p.category }}</span>
+              <a href="{{ url_for('product_detail', product_id=p.product_id) }}" class="product-title">{{ p.name }}</a>
+              <p class="product-desc">{{ p.description }}</p>
+              <div class="product-meta">
+                <span class="product-price">{{ p.price | inr }}</span>
+                {% if p.stock <= 0 %}
+                  <span class="stock-label out">Out of stock</span>
+                {% else %}
+                  <span class="stock-label">{{ p.stock }} in stock</span>
+                {% endif %}
+              </div>
+              <div style="display:flex; flex-direction:column; gap:0.45rem;">
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm btn-block"
+                  data-move-to-cart="{{ p.product_id }}"
+                  {% if p.stock <= 0 %}disabled{% endif %}
+                >Move to Cart</button>
+                <button type="button" class="btn btn-ghost btn-sm btn-block" data-wishlist-remove="{{ p.product_id }}">Remove</button>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div style="font-size:2.5rem;">♡</div>
+        <h3>No Saved Treasures Yet</h3>
+        <p>Tap the heart icon on any piece across our nine collections to save it to your personal wishlist.</p>
+        <a href="{{ url_for('collections') }}" class="btn btn-primary btn-lg">Browse Jewellery</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

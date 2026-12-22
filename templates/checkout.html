@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Checkout (Demo Mode) — GLOW GEMS{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumbs"><a href="{{ url_for('home') }}">Home</a> <span>/</span> <a href="{{ url_for('cart') }}">Cart</a> <span>/</span> <span>Checkout</span></div>
+    <h1>Complete Your Demo Order</h1>
+    <p>Provide your delivery address below. Payment remains strictly in academic demonstration mode.</p>
+  </div>
+</section>
+
+<section class="section-pad-sm">
+  <div class="container two-col-layout">
+    <div class="card">
+      <h2 class="font-display" style="font-size:1.9rem; color:var(--maroon-deep); margin-bottom:1rem;">Shipping Address</h2>
+
+      <div class="demo-notice">
+        <span style="font-size:1.15rem;">⚠</span>
+        <div>
+          <strong>Demo Checkout Mode — No Real Payment Processed.</strong><br />
+          This is a college mini-project demonstration. Do <strong>not</strong> enter real credit/debit card details. Clicking “Place Demo Order” creates a simulated order record in the database without charging any payment method.
+        </div>
+      </div>
+
+      <form method="POST" action="{{ url_for('checkout') }}" style="margin-top:1.25rem;">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ch-name" class="form-label">Recipient Full Name *</label>
+            <input type="text" id="ch-name" name="full_name" value="{{ form_data.full_name }}" class="form-control" required minlength="2" />
+          </div>
+          <div class="form-group">
+            <label for="ch-phone" class="form-label">10-Digit Mobile Number *</label>
+            <input type="tel" id="ch-phone" name="phone" value="{{ form_data.phone }}" class="form-control" placeholder="9876543210" required pattern="[6-9][0-9]{9}" maxlength="10" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="ch-address" class="form-label">Street Address / House / Landmark *</label>
+          <textarea id="ch-address" name="shipping_address" class="form-control" rows="3" placeholder="Flat 4B, Lotus Residency, Near Kapaleeshwarar Temple Road" required minlength="8">{{ form_data.shipping_address }}</textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ch-city" class="form-label">City *</label>
+            <input type="text" id="ch-city" name="city" value="{{ form_data.city }}" class="form-control" placeholder="Chennai" required />
+          </div>
+          <div class="form-group">
+            <label for="ch-state" class="form-label">State *</label>
+            <input type="text" id="ch-state" name="state" value="{{ form_data.state }}" class="form-control" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ch-pin" class="form-label">6-Digit PIN Code *</label>
+            <input type="text" id="ch-pin" name="pincode" value="{{ form_data.pincode }}" class="form-control" placeholder="600004" required pattern="[0-9]{6}" maxlength="6" />
+          </div>
+          <div class="form-group">
+            <label for="ch-coupon" class="form-label">Quiz Coupon Code (Optional)</label>
+            <input type="text" id="ch-coupon" name="coupon_code" value="{{ form_data.coupon_code }}" class="form-control" placeholder="GLOW10-XXXXXX" style="text-transform:uppercase;" />
+          </div>
+        </div>
+
+        <div class="card" style="background:var(--cream); margin:1rem 0 1.4rem; padding:1.15rem 1.25rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+            <div>
+              <strong style="color:var(--maroon-deep);">Payment Method: Demo Order Simulation</strong>
+              <p style="font-size:0.8rem; color:var(--ink-muted);">No card, UPI, or bank information is collected or transmitted.</p>
+            </div>
+            <span class="status-pill status-low">Demo Mode</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-gold btn-lg btn-block">Place Demo Order · {{ summary.grand_total | inr }}</button>
+      </form>
+    </div>
+
+    <aside class="card" style="position:sticky; top:96px;">
+      <h2 class="font-display" style="font-size:1.75rem; color:var(--maroon-deep); margin-bottom:1rem;">Order Summary</h2>
+      <div style="display:flex; flex-direction:column; gap:0.85rem; margin-bottom:1rem; padding-bottom:1rem; border-bottom:1px solid var(--gold-border);">
+        {% for item in summary['items'] %}
+          <div style="display:flex; gap:0.75rem; align-items:center;">
+            <img src="{{ url_for('static', filename='images/' + item.product.image) }}" alt="{{ item.product.name }}" style="width:56px; height:56px; border-radius:10px; object-fit:cover; border:1px solid var(--gold-border);" />
+            <div style="flex:1; min-width:0;">
+              <div style="font-weight:600; font-size:0.88rem; color:var(--maroon-deep);">{{ item.product.name }}</div>
+              <div style="font-size:0.76rem; color:var(--ink-muted);">Qty: {{ item.quantity }} × {{ item.product.price | inr }}</div>
+            </div>
+            <strong style="font-size:0.88rem;">{{ item.line_total | inr }}</strong>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="summary-row"><span>Subtotal</span><strong>{{ summary.subtotal | inr }}</strong></div>
+      {% if summary.discount_percent > 0 %}
+        <div class="summary-row discount">
+          <span>Coupon ({{ summary.applied_coupon.coupon_code }})</span>
+          <strong>-{{ summary.discount_amount | inr }}</strong>
+        </div>
+      {% endif %}
+      <div class="summary-row">
+        <span>Delivery (Demo)</span>
+        <strong>{% if summary.shipping_fee == 0 %}Complimentary{% else %}{{ summary.shipping_fee | inr }}{% endif %}</strong>
+      </div>
+      <div class="summary-row total">
+        <span>Final Demo Total</span>
+        <span>{{ summary.grand_total | inr }}</span>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

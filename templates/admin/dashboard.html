@@ -1,0 +1,385 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — GLOW GEMS{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumbs"><a href="{{ url_for('home') }}">Storefront</a> <span>/</span> <span>Admin Atelier</span></div>
+    <h1>GLOW GEMS Admin Dashboard</h1>
+    <p>Backend Mode: <strong style="color:var(--gold-light);">{{ storage_backend | upper }}</strong> · Manage products, inventory, customer orders &amp; enquiries.</p>
+  </div>
+</section>
+
+<section class="section-pad-sm">
+  <div class="container">
+    <!-- KPI Overview Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Demo Revenue</div>
+        <div class="stat-value" style="font-size:1.85rem;">{{ total_revenue | inr }}</div>
+        <div style="font-size:0.76rem; color:var(--ink-muted);">Across {{ orders | length }} order{% if orders | length != 1 %}s{% endif %}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Catalogue Pieces</div>
+        <div class="stat-value">{{ products | length }}</div>
+        <div style="font-size:0.76rem; color:{% if low_stock_count > 0 %}var(--warning){% else %}var(--success){% endif %};">
+          {{ low_stock_count }} low stock (≤ 3 units)
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Registered Customers</div>
+        <div class="stat-value">{{ total_customers }}</div>
+        <div style="font-size:0.76rem; color:var(--ink-muted);">Customer accounts</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Contact Messages</div>
+        <div class="stat-value">{{ messages | length }}</div>
+        <div style="font-size:0.76rem; color:var(--info);">{{ new_messages_count }} new enquiry{% if new_messages_count != 1 %}ies{% endif %}</div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="admin-tabs" role="tablist">
+      <button type="button" class="tab-btn {% if active_tab == 'products' %}active{% endif %}" data-tab-target="products">Jewellery Products ({{ products | length }})</button>
+      <button type="button" class="tab-btn {% if active_tab == 'orders' %}active{% endif %}" data-tab-target="orders">Customer Orders ({{ orders | length }})</button>
+      <button type="button" class="tab-btn {% if active_tab == 'messages' %}active{% endif %}" data-tab-target="messages">Contact Messages ({{ messages | length }})</button>
+    </div>
+
+    <!-- TAB 1: PRODUCTS MANAGEMENT -->
+    <div class="tab-panel {% if active_tab == 'products' %}active{% endif %}" id="tab-products">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
+          <div>
+            <h2 class="font-display" style="font-size:1.85rem; color:var(--maroon-deep);">Catalogue &amp; Inventory</h2>
+            <p style="font-size:0.84rem; color:var(--ink-muted);">Add new ornaments, edit details, update stock counts, hide/show items, or remove products.</p>
+          </div>
+          <button type="button" class="btn btn-gold" onclick="openModal('add-product-modal')">+ Add New Jewellery</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock Control</th>
+                <th>Visibility</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in products %}
+                <tr>
+                  <td>
+                    <div style="display:flex; align-items:center; gap:0.75rem; min-width:220px;">
+                      <img src="{{ url_for('static', filename='images/' + p.image) }}" alt="{{ p.name }}" class="table-thumb" />
+                      <div>
+                        <strong style="color:var(--maroon-deep);">{{ p.name }}</strong>
+                        <div style="font-size:0.73rem; color:var(--ink-muted);">{{ p.product_id }} · {{ "%.1f"|format(p.weight_grams) }}g</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>{{ p.category }}</td>
+                  <td><strong>{{ p.price | inr }}</strong></td>
+                  <td>
+                    <form method="POST" action="{{ url_for('admin_update_stock', product_id=p.product_id) }}" style="display:flex; gap:0.35rem; align-items:center;">
+                      <input type="number" name="stock" value="{{ p.stock }}" min="0" class="form-control" style="width:74px; padding:0.35rem 0.5rem;" />
+                      <button type="submit" class="btn btn-outline btn-sm" style="padding:0.35rem 0.65rem;">Save</button>
+                    </form>
+                  </td>
+                  <td>
+                    <span class="status-pill {% if p.is_visible %}status-visible{% else %}status-hidden{% endif %}">
+                      {% if p.is_visible %}Visible{% else %}Hidden{% endif %}
+                    </span>
+                  </td>
+                  <td>
+                    <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                      <button
+                        type="button"
+                        class="btn btn-outline btn-sm"
+                        onclick='openEditProductModal({{ p | tojson }})'
+                      >Edit</button>
+                      <form method="POST" action="{{ url_for('admin_toggle_visibility', product_id=p.product_id) }}">
+                        <button type="submit" class="btn btn-ghost btn-sm">{% if p.is_visible %}Hide{% else %}Show{% endif %}</button>
+                      </form>
+                      <form method="POST" action="{{ url_for('admin_delete_product', product_id=p.product_id) }}" onsubmit="return confirm('Delete {{ p.name }} permanently?');">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: ORDERS MANAGEMENT -->
+    <div class="tab-panel {% if active_tab == 'orders' %}active{% endif %}" id="tab-orders">
+      <div class="card">
+        <h2 class="font-display" style="font-size:1.85rem; color:var(--maroon-deep); margin-bottom:1.1rem;">Customer Demo Orders</h2>
+        {% if orders %}
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Items &amp; Address</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Update</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for o in orders %}
+                  <tr>
+                    <td>
+                      <strong>{{ o.order_id }}</strong>
+                      <div style="font-size:0.74rem; color:var(--ink-muted);">{{ o.created_at[:10] }}</div>
+                    </td>
+                    <td>
+                      <strong>{{ o.customer_name }}</strong>
+                      <div style="font-size:0.75rem; color:var(--ink-muted);">{{ o.customer_email }}</div>
+                      <div style="font-size:0.75rem; color:var(--ink-muted);">{{ o.phone }}</div>
+                    </td>
+                    <td style="max-width:260px;">
+                      <div style="font-size:0.82rem;">{{ o['items'] | length }} item(s) · {{ o.city }}, {{ o.state }}</div>
+                      {% if o.coupon_code %}
+                        <div style="font-size:0.74rem; color:var(--success);">Coupon: {{ o.coupon_code }}</div>
+                      {% endif %}
+                    </td>
+                    <td><strong>{{ o.total_amount | inr }}</strong></td>
+                    <td><span class="status-pill status-{{ o.order_status | lower }}">{{ o.order_status }}</span></td>
+                    <td>
+                      <form method="POST" action="{{ url_for('admin_update_order_status', user_id=o.user_id, order_id=o.order_id) }}" style="display:flex; gap:0.35rem; align-items:center;">
+                        <select name="order_status" class="form-control" style="width:auto; padding:0.35rem 0.55rem; font-size:0.8rem;">
+                          {% for st in order_statuses %}
+                            <option value="{{ st }}" {% if o.order_status == st %}selected{% endif %}>{{ st }}</option>
+                          {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-primary btn-sm" style="padding:0.38rem 0.7rem;">Update</button>
+                      </form>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p style="color:var(--ink-muted);">No customer orders have been placed yet.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- TAB 3: CONTACT MESSAGES -->
+    <div class="tab-panel {% if active_tab == 'messages' %}active{% endif %}" id="tab-messages">
+      <div class="card">
+        <h2 class="font-display" style="font-size:1.85rem; color:var(--maroon-deep); margin-bottom:1.1rem;">Customer Enquiries</h2>
+        {% if messages %}
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Sender</th>
+                  <th>Subject &amp; Message</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for m in messages %}
+                  <tr>
+                    <td style="white-space:nowrap;">{{ m.created_at[:10] }}</td>
+                    <td>
+                      <strong>{{ m.name }}</strong>
+                      <div style="font-size:0.75rem; color:var(--ink-muted);">{{ m.email }}</div>
+                    </td>
+                    <td style="max-width:380px;">
+                      <strong style="color:var(--maroon-deep); font-size:0.85rem;">{{ m.subject }}</strong>
+                      <p style="font-size:0.82rem; color:var(--ink-soft); margin-top:0.2rem;">{{ m.message }}</p>
+                    </td>
+                    <td><span class="status-pill status-{{ m.status | lower }}">{{ m.status }}</span></td>
+                    <td>
+                      <form method="POST" action="{{ url_for('admin_update_message_status', message_id=m.message_id) }}" style="display:flex; gap:0.35rem;">
+                        <input type="hidden" name="created_at" value="{{ m.created_at }}" />
+                        <select name="status" class="form-control" style="width:auto; padding:0.35rem 0.55rem; font-size:0.8rem;">
+                          {% for ms in message_statuses %}
+                            <option value="{{ ms }}" {% if m.status == ms %}selected{% endif %}>{{ ms }}</option>
+                          {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-outline btn-sm" style="padding:0.38rem 0.7rem;">Save</button>
+                      </form>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p style="color:var(--ink-muted);">No customer messages received yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ADD PRODUCT MODAL -->
+<div class="modal-backdrop" id="add-product-modal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3>Add New Jewellery Piece</h3>
+      <button type="button" class="flash-close" onclick="closeModal('add-product-modal')">&times;</button>
+    </div>
+    <form method="POST" action="{{ url_for('admin_add_product') }}" enctype="multipart/form-data">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Product Name *</label>
+          <input type="text" name="name" class="form-control" required minlength="3" placeholder="e.g., Padmavati Kemp Haram" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category *</label>
+          <select name="category" class="form-control" required>
+            {% for cat in categories %}
+              <option value="{{ cat.name }}">{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Price (INR) *</label>
+          <input type="number" name="price" class="form-control" min="1" step="1" required placeholder="185000" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Available Stock *</label>
+          <input type="number" name="stock" class="form-control" min="0" step="1" required value="5" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Weight (grams)</label>
+          <input type="number" name="weight_grams" class="form-control" min="0" step="0.1" value="32.0" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Purity</label>
+          <input type="text" name="purity" class="form-control" value="22K BIS Hallmarked (916)" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Finish</label>
+          <input type="text" name="finish" class="form-control" value="Antique Temple Gold" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Studio Image</label>
+          <select name="image_choice" class="form-control">
+            {% for fname, label in studio_images %}
+              <option value="{{ fname }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Or Upload Custom Image (Optional)</label>
+        <input type="file" name="image_file" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description *</label>
+        <textarea name="description" class="form-control" required minlength="10" placeholder="Describe motifs, stones, craftsmanship..."></textarea>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:1.25rem; margin-bottom:1.25rem; font-size:0.86rem;">
+        <label><input type="checkbox" name="is_featured" /> Featured</label>
+        <label><input type="checkbox" name="is_new_arrival" checked /> New Arrival</label>
+        <label><input type="checkbox" name="is_best_seller" /> Best Seller</label>
+        <label><input type="checkbox" name="is_visible" checked /> Visible in Store</label>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:0.65rem;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('add-product-modal')">Cancel</button>
+        <button type="submit" class="btn btn-gold">Add Jewellery</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- EDIT PRODUCT MODAL -->
+<div class="modal-backdrop" id="edit-product-modal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3>Edit Jewellery Details</h3>
+      <button type="button" class="flash-close" onclick="closeModal('edit-product-modal')">&times;</button>
+    </div>
+    <form method="POST" id="edit-product-form" enctype="multipart/form-data">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Product Name *</label>
+          <input type="text" id="edit-name" name="name" class="form-control" required minlength="3" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category *</label>
+          <select id="edit-category" name="category" class="form-control" required>
+            {% for cat in categories %}
+              <option value="{{ cat.name }}">{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Price (INR) *</label>
+          <input type="number" id="edit-price" name="price" class="form-control" min="1" step="1" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Stock *</label>
+          <input type="number" id="edit-stock" name="stock" class="form-control" min="0" step="1" required />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Weight (grams)</label>
+          <input type="number" id="edit-weight" name="weight_grams" class="form-control" min="0" step="0.1" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Purity</label>
+          <input type="text" id="edit-purity" name="purity" class="form-control" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Finish</label>
+          <input type="text" id="edit-finish" name="finish" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Studio Image</label>
+          <select id="edit-image-choice" name="image_choice" class="form-control">
+            {% for fname, label in studio_images %}
+              <option value="{{ fname }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Replace With Custom Upload (Optional)</label>
+        <input type="file" name="image_file" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description *</label>
+        <textarea id="edit-description" name="description" class="form-control" required minlength="10"></textarea>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:1.25rem; margin-bottom:1.25rem; font-size:0.86rem;">
+        <label><input type="checkbox" id="edit-featured" name="is_featured" /> Featured</label>
+        <label><input type="checkbox" id="edit-new" name="is_new_arrival" /> New Arrival</label>
+        <label><input type="checkbox" id="edit-best" name="is_best_seller" /> Best Seller</label>
+        <label><input type="checkbox" id="edit-visible" name="is_visible" /> Visible in Store</label>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:0.65rem;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('edit-product-modal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Register — GLOW GEMS{% endblock %}
+
+{% block content %}
+<section class="section-pad">
+  <div class="container auth-wrapper">
+    <div class="auth-card">
+      <div style="text-align:center; margin-bottom:1.75rem;">
+        <span class="eyebrow">Join the Atelier</span>
+        <h1 class="font-display" style="font-size:2.35rem; color:var(--maroon-deep);">Create Your Account</h1>
+        <p style="font-size:0.88rem; color:var(--ink-muted); margin-top:0.3rem;">Save your favourite bridal treasures, earn a 10% quiz coupon, and track your demo orders.</p>
+      </div>
+
+      <form method="POST" action="{{ url_for('register') }}">
+        <div class="form-group">
+          <label for="reg-name" class="form-label">Full Name</label>
+          <input type="text" id="reg-name" name="name" value="{{ form_data.name }}" class="form-control" placeholder="e.g., Priya Lakshmi Narayanan" required minlength="2" autocomplete="name" />
+        </div>
+        <div class="form-group">
+          <label for="reg-email" class="form-label">Email Address</label>
+          <input type="email" id="reg-email" name="email" value="{{ form_data.email }}" class="form-control" placeholder="you@example.com" required autocomplete="email" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reg-password" class="form-label">Password</label>
+            <input type="password" id="reg-password" name="password" class="form-control" placeholder="Min. 6 characters" required minlength="6" autocomplete="new-password" />
+          </div>
+          <div class="form-group">
+            <label for="reg-confirm" class="form-label">Confirm Password</label>
+            <input type="password" id="reg-confirm" name="confirm_password" class="form-control" placeholder="Re-enter password" required minlength="6" autocomplete="new-password" />
+          </div>
+        </div>
+        <p class="form-hint" style="margin-bottom:1rem;">Your password is stored securely using Werkzeug cryptographic hashing — never in plain text.</p>
+        <button type="submit" class="btn btn-primary btn-lg btn-block">Create Account</button>
+      </form>
+
+      <div style="text-align:center; margin-top:1.5rem; padding-top:1.25rem; border-top:1px solid var(--gold-border); font-size:0.88rem;">
+        Already registered?
+        <a href="{{ url_for('login') }}" style="color:var(--maroon); font-weight:700;">Sign in here</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

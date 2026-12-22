@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}My Orders — GLOW GEMS{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumbs"><a href="{{ url_for('home') }}">Home</a> <span>/</span> <span>My Orders</span></div>
+    <h1>My Order History</h1>
+    <p>Track all your GLOW GEMS demo orders, purchased heirlooms, applied coupons, and fulfilment statuses.</p>
+  </div>
+</section>
+
+<section class="section-pad-sm">
+  <div class="container" style="max-width:980px;">
+    {% if orders %}
+      {% for o in orders %}
+        <div class="order-card">
+          <div class="order-card-head">
+            <div>
+              <div class="stat-label">Order ID</div>
+              <strong style="font-size:1.05rem; color:var(--maroon-deep);">{{ o.order_id }}</strong>
+              <span style="font-size:0.8rem; color:var(--ink-muted); margin-left:0.5rem;">· Placed {{ o.created_at[:10] }}</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+              <span class="status-pill status-{{ o.order_status | lower }}">{{ o.order_status }}</span>
+              <span class="status-pill status-low">Demo Payment</span>
+              <a href="{{ url_for('order_confirmation', order_id=o.order_id) }}" class="btn btn-outline btn-sm">View Receipt</a>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:0.7rem;">
+            {% for item in o['items'] %}
+              <div style="display:flex; align-items:center; gap:0.85rem;">
+                <img src="{{ url_for('static', filename='images/' + item.image) }}" alt="{{ item.name }}" class="table-thumb" />
+                <div style="flex:1;">
+                  <div style="font-weight:600; color:var(--maroon-deep);">{{ item.name }}</div>
+                  <div style="font-size:0.78rem; color:var(--ink-muted);">{{ item.category }} · Qty {{ item.quantity }} × {{ item.unit_price | inr }}</div>
+                </div>
+                <strong>{{ item.line_total | inr }}</strong>
+              </div>
+            {% endfor %}
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; margin-top:1rem; padding-top:0.85rem; border-top:1px solid rgba(198,154,59,0.18); font-size:0.88rem;">
+            <span style="color:var(--ink-muted);">
+              Deliver to: {{ o.city }}, {{ o.state }} – {{ o.pincode }}
+              {% if o.coupon_code %} · Coupon: <strong>{{ o.coupon_code }}</strong>{% endif %}
+            </span>
+            <span style="font-size:1.05rem; color:var(--maroon-deep);">Total: <strong>{{ o.total_amount | inr }}</strong></span>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">
+        <div style="font-size:2.5rem;">📦</div>
+        <h3>No Orders Yet</h3>
+        <p>Once you complete a demo checkout, your order details and tracking status will appear here.</p>
+        <a href="{{ url_for('collections') }}" class="btn btn-primary btn-lg">Start Exploring</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

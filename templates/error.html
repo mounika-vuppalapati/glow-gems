@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} · {{ title }} — GLOW GEMS{% endblock %}
+
+{% block content %}
+<section class="section-pad">
+  <div class="container" style="max-width:600px;">
+    <div class="empty-state">
+      <div style="font-family:var(--font-display); font-size:4.2rem; color:var(--gold-dark); line-height:1;">{{ code }}</div>
+      <h3>{{ title }}</h3>
+      <p>{{ message }}</p>
+      <a href="{{ url_for('home') }}" class="btn btn-primary">Return to GLOW GEMS</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

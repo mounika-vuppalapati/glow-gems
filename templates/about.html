@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}About Us — GLOW GEMS{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumbs"><a href="{{ url_for('home') }}">Home</a> <span>/</span> <span>About Us</span></div>
+    <h1>Our Sacred Craft &amp; Heritage</h1>
+    <p>Preserving the regal artistry of South Indian temple and bridal jewellery for modern brides and cherished generations.</p>
+  </div>
+</section>
+
+<section class="section-pad">
+  <div class="container split-grid">
+    <div class="reveal">
+      <span class="eyebrow eyebrow-left">The GLOW GEMS Story</span>
+      <h2 class="section-heading">Where Tradition Meets Elegance</h2>
+      <p style="margin-top:1rem; color:var(--ink-soft);">
+        Born from a deep reverence for Dravidian temple architecture and Kanjeevaram bridal traditions, <strong>GLOW GEMS</strong> brings the intimate experience of a heritage South Indian jewellery house online.
+      </p>
+      <p style="margin-top:0.85rem; color:var(--ink-soft);">
+        From intricate Lakshmi Nakshi harams and Madurai Kemp manga malas to coastal Andhra pearl-cluster chokers and auspicious thali mangalsutras, every piece in our curated exhibition celebrates skilled craftsmanship, auspicious symbolism, and timeless warmth.
+      </p>
+      <blockquote class="split-quote">
+        “Every motif tells a blessing — lotus for grace, peacock for joy, Lakshmi for enduring prosperity.”
+      </blockquote>
+      <a href="{{ url_for('collections') }}" class="btn btn-primary">Explore Our Collections</a>
+    </div>
+    <div class="split-media reveal">
+      <img src="{{ url_for('static', filename='images/heritage_craft.jpg') }}" alt="South Indian goldsmith crafting temple jewellery" />
+    </div>
+  </div>
+</section>
+
+<section class="section-pad bg-white">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Our Pillars</span>
+      <h2 class="section-heading">Three Promises Behind Every Piece</h2>
+    </div>
+    <div class="category-grid">
+      <div class="card reveal">
+        <div class="stat-label" style="color:var(--gold-dark);">01 · Heritage Design</div>
+        <h3 class="font-display" style="font-size:1.7rem; color:var(--maroon-deep); margin:0.4rem 0;">Temple-Inspired Accuracy</h3>
+        <p style="font-size:0.9rem; color:var(--ink-muted);">Traditional Nakshi relief, Kemp ruby cabochons, embossed Kasu coins, and swaying South Sea seed pearl clusters faithful to South Indian lineage.</p>
+      </div>
+      <div class="card reveal">
+        <div class="stat-label" style="color:var(--gold-dark);">02 · Thoughtful Curation</div>
+        <h3 class="font-display" style="font-size:1.7rem; color:var(--maroon-deep); margin:0.4rem 0;">Personal Bridal Guidance</h3>
+        <p style="font-size:0.9rem; color:var(--ink-muted);">Our interactive style preference quiz matches each bride with her ideal collection while unlocking a personal 10% privilege coupon saved under her profile.</p>
+      </div>
+      <div class="card reveal">
+        <div class="stat-label" style="color:var(--gold-dark);">03 · Cloud Reliability</div>
+        <h3 class="font-display" style="font-size:1.7rem; color:var(--maroon-deep); margin:0.4rem 0;">Built for Modern Scale</h3>
+        <p style="font-size:0.9rem; color:var(--ink-muted);">Architected on Python Flask, Amazon EC2, AWS IAM least-privilege roles, and Amazon DynamoDB for secure wishlists, carts, coupons, and orders.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

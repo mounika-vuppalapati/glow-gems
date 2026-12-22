@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Contact Us — GLOW GEMS{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumbs"><a href="{{ url_for('home') }}">Home</a> <span>/</span> <span>Contact</span></div>
+    <h1>Speak With Our Jewellery Concierge</h1>
+    <p>Questions about bridal sets, custom layering, sizing, or temple collections? Our specialists are delighted to assist.</p>
+  </div>
+</section>
+
+<section class="section-pad">
+  <div class="container two-col-layout">
+    <div class="card">
+      <span class="eyebrow eyebrow-left">Send a Message</span>
+      <h2 class="font-display" style="font-size:2rem; color:var(--maroon-deep); margin-bottom:1.25rem;">Write to GLOW GEMS</h2>
+
+      <form method="POST" action="{{ url_for('contact') }}" id="contact-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="c-name" class="form-label">Full Name *</label>
+            <input type="text" id="c-name" name="name" value="{{ form_data.name }}" class="form-control" placeholder="e.g., Meenakshi Sundaram" required minlength="2" />
+          </div>
+          <div class="form-group">
+            <label for="c-email" class="form-label">Email Address *</label>
+            <input type="email" id="c-email" name="email" value="{{ form_data.email }}" class="form-control" placeholder="you@example.com" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="c-subject" class="form-label">Enquiry Topic</label>
+          <select id="c-subject" name="subject" class="form-control">
+            {% for opt in ['Bridal Consultation', 'Product & Stock Enquiry', 'Custom Temple Design', 'Order Assistance', 'General Enquiry'] %}
+              <option value="{{ opt }}" {% if form_data.subject == opt %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="c-message" class="form-label">Your Message *</label>
+          <textarea id="c-message" name="message" class="form-control" placeholder="Tell us about your occasion, preferred category, or question..." required minlength="10">{{ form_data.message }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg">Send Message</button>
+      </form>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:1.25rem;">
+      <div class="card" style="background:linear-gradient(135deg, var(--maroon-deep) 0%, var(--maroon) 100%); color:var(--white); border-color:var(--gold);">
+        <span class="eyebrow eyebrow-left" style="color:var(--gold-light);">Flagship Boutique</span>
+        <h3 class="font-display" style="font-size:1.75rem; margin-bottom:0.85rem;">T. Nagar Heritage Atelier</h3>
+        <p style="font-size:0.92rem; color:rgba(251,247,240,0.88); line-height:1.8;">
+          No. 48, Heritage Silk Lane,<br />
+          T. Nagar, Chennai – 600017<br />
+          Tamil Nadu, India
+        </p>
+        <hr style="border:none; border-top:1px solid rgba(232,201,122,0.28); margin:1.1rem 0;" />
+        <p style="font-size:0.9rem;"><strong>Email:</strong> concierge@glowgems.in</p>
+        <p style="font-size:0.9rem; margin-top:0.35rem;"><strong>Phone:</strong> +91 44 2815 9916</p>
+        <p style="font-size:0.85rem; margin-top:0.35rem; color:var(--gold-light);">Open Daily · 10:00 AM – 8:30 PM IST</p>
+      </div>
+
+      <div class="card">
+        <h3 class="font-display" style="font-size:1.5rem; color:var(--maroon-deep); margin-bottom:0.5rem;">Quick Bridal Tip</h3>
+        <p style="font-size:0.88rem; color:var(--ink-muted); margin-bottom:1rem;">
+          Not sure where to start? Take our 1-minute preference quiz to discover your signature South Indian collection and unlock a 10% demo discount.
+        </p>
+        <a href="{{ url_for('quiz') }}" class="btn btn-outline btn-sm">Take Style Quiz →</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

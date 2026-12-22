@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{{ store_name }} — {{ store_tagline }}{% endblock %}</title>
+  <meta name="description" content="GLOW GEMS offers exquisite South Indian traditional and bridal jewellery — Temple Harams, Kasu Malas, Kemp Chokers, Antique Bangles, Jhumkas, and Mangalsutras." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <!-- Announcement Bar -->
+  <div class="announcement-bar">
+    Complimentary insured demo delivery above {{ free_shipping_threshold | inr }} · Take our Bridal Preference Quiz to unlock <strong>10% OFF</strong>
+    <a href="{{ url_for('quiz') }}">Take the Quiz →</a>
+  </div>
+
+  <!-- Main Sticky Navigation -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="{{ url_for('home') }}" class="brand-logo" aria-label="GLOW GEMS Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L14.8 7.5L21 9L16.5 13.5L17.5 20L12 16.8L6.5 20L7.5 13.5L3 9L9.2 7.5L12 2Z" stroke="#E8C97A" stroke-width="1.4" fill="rgba(232,201,122,0.18)"/>
+            <circle cx="12" cy="11.5" r="2.2" fill="#E8C97A"/>
+          </svg>
+        </span>
+        <span class="brand-wordmark">
+          <span class="brand-name">GLOW GEMS</span>
+          <span class="brand-tag">Where Tradition Meets Elegance</span>
+        </span>
+      </a>
+
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li><a href="{{ url_for('home') }}" class="{% if request.endpoint == 'home' %}active{% endif %}">Home</a></li>
+          <li><a href="{{ url_for('collections') }}" class="{% if request.endpoint in ['collections', 'product_detail'] %}active{% endif %}">Collections</a></li>
+          <li><a href="{{ url_for('quiz') }}" class="{% if request.endpoint == 'quiz' %}active{% endif %}">Style Quiz</a></li>
+          <li><a href="{{ url_for('about') }}" class="{% if request.endpoint == 'about' %}active{% endif %}">About</a></li>
+          <li><a href="{{ url_for('contact') }}" class="{% if request.endpoint == 'contact' %}active{% endif %}">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="{{ url_for('wishlist') }}" class="icon-link" title="Wishlist" aria-label="Wishlist">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z"/>
+          </svg>
+          <span id="nav-wish-badge" class="badge-count {% if wishlist_count == 0 %}hidden{% endif %}">{{ wishlist_count }}</span>
+        </a>
+
+        <a href="{{ url_for('cart') }}" class="icon-link" title="Shopping Cart" aria-label="Shopping Cart">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M6 7h12l1.2 12H4.8L6 7z"/>
+            <path d="M9 7a3 3 0 0 1 6 0"/>
+          </svg>
+          <span id="nav-cart-badge" class="badge-count {% if cart_count == 0 %}hidden{% endif %}">{{ cart_count }}</span>
+        </a>
+
+        <div class="nav-auth-group">
+          {% if current_user %}
+            {% if current_user.role == 'admin' %}
+              <a href="{{ url_for('admin_dashboard') }}" class="btn btn-gold btn-sm">Admin Atelier</a>
+            {% else %}
+              <a href="{{ url_for('dashboard') }}" class="user-pill">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/>
+                </svg>
+                {{ current_user.name.split()[0] }}
+              </a>
+            {% endif %}
+            <a href="{{ url_for('logout') }}" class="btn btn-ghost btn-sm">Logout</a>
+          {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-ghost btn-sm">Login</a>
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Register</a>
+          {% endif %}
+        </div>
+
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle Menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 6h18M3 12h18M3 18h18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-drawer" id="mobile-drawer">
+      <ul>
+        <li><a href="{{ url_for('home') }}">Home</a></li>
+        <li><a href="{{ url_for('collections') }}">Collections</a></li>
+        <li><a href="{{ url_for('quiz') }}">Style Quiz (10% Coupon)</a></li>
+        <li><a href="{{ url_for('wishlist') }}">Wishlist ({{ wishlist_count }})</a></li>
+        <li><a href="{{ url_for('cart') }}">Shopping Cart ({{ cart_count }})</a></li>
+        <li><a href="{{ url_for('about') }}">About Us</a></li>
+        <li><a href="{{ url_for('contact') }}">Contact</a></li>
+        {% if current_user %}
+          <li><a href="{{ url_for('dashboard') }}">My Dashboard</a></li>
+          <li><a href="{{ url_for('orders') }}">My Orders</a></li>
+          {% if current_user.role == 'admin' %}
+            <li><a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a></li>
+          {% endif %}
+          <li><a href="{{ url_for('logout') }}">Logout</a></li>
+        {% else %}
+          <li><a href="{{ url_for('login') }}">Login</a></li>
+          <li><a href="{{ url_for('register') }}">Register</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </header>
+
+  <!-- Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container flash-container">
+        {% for category, msg in messages %}
+          <div class="flash-banner flash-{{ category }}" role="alert">
+            <span>{{ msg }}</span>
+            <button type="button" class="flash-close" aria-label="Dismiss">&times;</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Main Content -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="{{ url_for('home') }}" class="brand-logo" style="margin-bottom:1rem;">
+            <span class="brand-mark">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2L14.8 7.5L21 9L16.5 13.5L17.5 20L12 16.8L6.5 20L7.5 13.5L3 9L9.2 7.5L12 2Z" stroke="#E8C97A" stroke-width="1.4" fill="rgba(232,201,122,0.18)"/>
+                <circle cx="12" cy="11.5" r="2.2" fill="#E8C97A"/>
+              </svg>
+            </span>
+            <span class="brand-wordmark">
+              <span class="brand-name" style="color:#FFFBF4;">GLOW GEMS</span>
+              <span class="brand-tag" style="color:#E8C97A;">Where Tradition Meets Elegance</span>
+            </span>
+          </a>
+          <p style="font-size:0.86rem; line-height:1.7; max-width:340px;">
+            Celebrating sacred South Indian wedding heritage with handcrafted 22K antique temple jewellery, Kemp chokers, kasu malas, bridal harams, and heirloom mangalsutras.
+          </p>
+          <p style="font-size:0.74rem; margin-top:1rem; color:rgba(232,201,122,0.8);">
+            Cloud Mini-Project Demo · Storage: <strong>{{ storage_backend | upper }}</strong> · Payments: Demo Mode Only
+          </p>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Collections</h4>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('collections', category='Bridal Jewellery') }}">Bridal Jewellery</a></li>
+            <li><a href="{{ url_for('collections', category='Temple Jewellery') }}">Temple Jewellery</a></li>
+            <li><a href="{{ url_for('collections', category='Gold Jewellery') }}">Gold Jewellery</a></li>
+            <li><a href="{{ url_for('collections', category='Antique Jewellery') }}">Antique Jewellery</a></li>
+            <li><a href="{{ url_for('collections', category='Bridal Sets') }}">Bridal Sets</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Boutique</h4>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('collections') }}">All Jewellery</a></li>
+            <li><a href="{{ url_for('quiz') }}">Bridal Preference Quiz</a></li>
+            <li><a href="{{ url_for('about') }}">About GLOW GEMS</a></li>
+            <li><a href="{{ url_for('contact') }}">Contact &amp; Enquiries</a></li>
+            <li><a href="{{ url_for('orders') }}">My Orders</a></li>
+            <li><a href="{{ url_for('admin_login') }}">Admin Portal</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Visit Our Atelier</h4>
+          <p style="font-size:0.85rem; line-height:1.7;">
+            No. 48, Heritage Silk Lane,<br />
+            T. Nagar, Chennai – 600017<br />
+            Tamil Nadu, India
+          </p>
+          <p style="font-size:0.85rem; margin-top:0.7rem; color:#E8C97A;">
+            concierge@glowgems.in<br />
+            +91 44 2815 9916
+          </p>
+          <p style="font-size:0.76rem; margin-top:0.5rem;">Mon – Sun · 10:00 AM to 8:30 PM IST</p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 GLOW GEMS — Where Tradition Meets Elegance. Academic Cloud Demonstration.</span>
+        <span>Built with Flask · AWS DynamoDB · IAM · EC2</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

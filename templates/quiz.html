@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Jewellery Preference Quiz — Win 10% Off | GLOW GEMS{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumbs"><a href="{{ url_for('home') }}">Home</a> <span>/</span> <span>Style Quiz</span></div>
+    <h1>Find Your Signature Bridal Style</h1>
+    <p>Answer five short questions about your traditional jewellery preferences to unlock a personal 10% demo discount coupon.</p>
+  </div>
+</section>
+
+<section class="section-pad-sm">
+  <div class="container" style="max-width:860px;">
+    {% if result %}
+      <!-- Quiz Completion Result -->
+      <div class="coupon-vault" style="margin-bottom:2rem;">
+        <div>
+          <span class="eyebrow eyebrow-left" style="color:var(--gold-light);">Your Bridal Style Match</span>
+          <h2 class="font-display" style="font-size:2.35rem; color:#FFFBF4;">{{ result.recommended_category }}</h2>
+          <p style="color:rgba(251,247,240,0.88); margin-top:0.35rem; max-width:480px;">
+            {% if result.saved_to_profile %}
+              Your exclusive <strong>10% OFF</strong> demo coupon has been generated and saved directly under your GLOW GEMS profile!
+            {% else %}
+              Sign in or register now to generate and permanently save your personal <strong>10% OFF</strong> demo coupon under your profile!
+            {% endif %}
+          </p>
+        </div>
+        {% if result.saved_to_profile and result.coupon_code %}
+          <div style="display:flex; flex-direction:column; gap:0.65rem; align-items:flex-end;">
+            <div class="coupon-code-display">
+              <span>{{ result.coupon_code }}</span>
+              <button type="button" class="btn btn-gold btn-sm" data-copy-code="{{ result.coupon_code }}">Copy</button>
+            </div>
+            <div style="display:flex; gap:0.5rem;">
+              <a href="{{ url_for('dashboard') }}" class="btn btn-outline-light btn-sm">My Dashboard</a>
+              <a href="{{ url_for('cart') }}" class="btn btn-gold btn-sm">Apply in Cart →</a>
+            </div>
+          </div>
+        {% else %}
+          <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+            <a href="{{ url_for('register') }}" class="btn btn-gold btn-lg">Register to Claim 10%</a>
+            <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg">Sign In</a>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="section-header-row" style="margin-bottom:1.5rem;">
+        <div>
+          <span class="eyebrow eyebrow-left">Handpicked For You</span>
+          <h2 class="section-heading" style="font-size:2.1rem;">Recommended From {{ result.recommended_category }}</h2>
+        </div>
+        <a href="{{ url_for('collections', category=result.recommended_category) }}" class="btn btn-outline btn-sm">View Full Collection →</a>
+      </div>
+
+      <div class="product-grid" style="grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));">
+        {% for p in result.recommended_products %}
+          {% include "_product_card.html" %}
+        {% endfor %}
+      </div>
+    {% else %}
+      {% if existing_coupon %}
+        <div class="flash-banner flash-success" style="margin-bottom:1.5rem;">
+          <span>You already have an active 10% coupon saved: <strong style="font-family:monospace;">{{ existing_coupon.coupon_code }}</strong>. Retaking the quiz will update your style recommendation!</span>
+          <a href="{{ url_for('cart') }}" class="btn btn-primary btn-sm">Use in Cart</a>
+        </div>
+      {% endif %}
+
+      <form method="POST" action="{{ url_for('quiz') }}">
+        {% for q in questions %}
+          <div class="quiz-card">
+            <div class="quiz-q-num">Question {{ q.number }} of {{ questions | length }}</div>
+            <h2 class="quiz-q-title">{{ q.question }}</h2>
+            <div class="quiz-options">
+              {% for opt in q.options %}
+                <div class="quiz-option">
+                  <input type="radio" id="{{ q.id }}-{{ opt.value }}" name="{{ q.id }}" value="{{ opt.value }}" required />
+                  <label for="{{ q.id }}-{{ opt.value }}">{{ opt.label }}</label>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endfor %}
+
+        <div style="text-align:center; margin-top:2rem;">
+          <button type="submit" class="btn btn-gold btn-lg">Reveal My Style &amp; Unlock 10% Coupon ✦</button>
+          <p class="form-hint" style="margin-top:0.65rem;">
+            Coupon code is generated and verified on the Flask backend for academic demo purposes.
+          </p>
+        </div>
+      </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

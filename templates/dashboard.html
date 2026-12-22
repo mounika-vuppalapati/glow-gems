@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard — GLOW GEMS{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumbs"><a href="{{ url_for('home') }}">Home</a> <span>/</span> <span>My Dashboard</span></div>
+    <h1>Welcome, {{ current_user.name }}</h1>
+    <p>{{ current_user.email }} · Member of the GLOW GEMS Bridal Circle</p>
+  </div>
+</section>
+
+<section class="section-pad-sm">
+  <div class="container">
+    <!-- Quick Summary Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Orders</div>
+        <div class="stat-value">{{ orders | length }}</div>
+        <a href="{{ url_for('orders') }}" style="font-size:0.78rem; color:var(--maroon); font-weight:600;">View order history →</a>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Wishlist Saved</div>
+        <div class="stat-value">{{ wishlist_items | length }}</div>
+        <a href="{{ url_for('wishlist') }}" style="font-size:0.78rem; color:var(--maroon); font-weight:600;">Open wishlist →</a>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Cart Items</div>
+        <div class="stat-value">{{ cart_summary.item_count }}</div>
+        <a href="{{ url_for('cart') }}" style="font-size:0.78rem; color:var(--maroon); font-weight:600;">{{ cart_summary.subtotal | inr }} subtotal →</a>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Quiz Reward</div>
+        <div class="stat-value" style="font-size:1.7rem;">
+          {% if coupon %}10% Ready{% elif used_coupon %}Redeemed{% else %}Available{% endif %}
+        </div>
+        <a href="{{ url_for('quiz') }}" style="font-size:0.78rem; color:var(--maroon); font-weight:600;">{% if coupon %}Retake style quiz →{% else %}Take quiz now →{% endif %}</a>
+      </div>
+    </div>
+
+    <!-- Saved Quiz Coupon Vault -->
+    {% if coupon %}
+      <div class="coupon-vault">
+        <div>
+          <span class="eyebrow eyebrow-left" style="color:var(--gold-light);">Saved Under Your Profile</span>
+          <h2 class="font-display" style="font-size:2rem; color:#FFFBF4;">Your Exclusive {{ coupon.discount_percent }}% Bridal Privilege Coupon</h2>
+          <p style="font-size:0.88rem; color:rgba(251,247,240,0.84); margin-top:0.25rem;">
+            Recommended Style: <strong>{{ coupon.style_recommendation }}</strong> · Apply this code in your shopping cart or checkout.
+          </p>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:0.65rem; align-items:flex-end;">
+          <div class="coupon-code-display">
+            <span>{{ coupon.coupon_code }}</span>
+            <button type="button" class="btn btn-gold btn-sm" data-copy-code="{{ coupon.coupon_code }}">Copy</button>
+          </div>
+          <a href="{{ url_for('cart') }}" class="btn btn-outline-light btn-sm">Apply in Cart →</a>
+        </div>
+      </div>
+    {% elif used_coupon %}
+      <div class="card" style="margin-bottom:2rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; background:var(--cream-deep);">
+        <div>
+          <span class="status-pill status-new" style="margin-bottom:0.4rem;">Quiz Completed</span>
+          <h3 class="font-display" style="font-size:1.55rem; color:var(--maroon-deep);">Coupon <code>{{ used_coupon.coupon_code }}</code> Already Redeemed</h3>
+          <p style="font-size:0.86rem; color:var(--ink-muted);">Thank you for shopping with GLOW GEMS! Style Match: {{ used_coupon.style_recommendation }}.</p>
+        </div>
+        <a href="{{ url_for('collections', category=used_coupon.style_recommendation) }}" class="btn btn-outline btn-sm">Explore {{ used_coupon.style_recommendation }}</a>
+      </div>
+    {% else %}
+      <div class="coupon-vault">
+        <div>
+          <span class="eyebrow eyebrow-left" style="color:var(--gold-light);">Member Reward</span>
+          <h2 class="font-display" style="font-size:2rem; color:#FFFBF4;">Unlock Your Personal 10% Off Coupon</h2>
+          <p style="font-size:0.88rem; color:rgba(251,247,240,0.84);">Complete our 5-question South Indian jewellery preference quiz to receive a verified demo discount code right here.</p>
+        </div>
+        <a href="{{ url_for('quiz') }}" class="btn btn-gold btn-lg">Take Jewellery Quiz →</a>
+      </div>
+    {% endif %}
+
+    <!-- Recent Orders -->
+    <div class="card" style="margin-bottom:2rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.1rem; flex-wrap:wrap; gap:0.75rem;">
+        <h2 class="font-display" style="font-size:1.85rem; color:var(--maroon-deep);">Recent Orders</h2>
+        <a href="{{ url_for('orders') }}" class="btn btn-outline btn-sm">View All Orders</a>
+      </div>
+      {% if recent_orders %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Date</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for o in recent_orders %}
+                <tr>
+                  <td><strong>{{ o.order_id }}</strong></td>
+                  <td>{{ o.created_at[:10] }}</td>
+                  <td>{{ o['items'] | length }} piece{% if o['items'] | length != 1 %}s{% endif %}</td>
+                  <td><strong>{{ o.total_amount | inr }}</strong></td>
+                  <td><span class="status-pill status-{{ o.order_status | lower }}">{{ o.order_status }}</span></td>
+                  <td><a href="{{ url_for('order_confirmation', order_id=o.order_id) }}" class="btn btn-ghost btn-sm">Details →</a></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color:var(--ink-muted); font-size:0.92rem;">You haven’t placed any demo orders yet. <a href="{{ url_for('collections') }}" style="color:var(--maroon); font-weight:600;">Explore our bridal collections →</a></p>
+      {% endif %}
+    </div>
+
+    <!-- Wishlist Preview -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.2rem; flex-wrap:wrap; gap:0.75rem;">
+        <h2 class="font-display" style="font-size:1.85rem; color:var(--maroon-deep);">Saved in Your Wishlist</h2>
+        <a href="{{ url_for('wishlist') }}" class="btn btn-outline btn-sm">Manage Wishlist</a>
+      </div>
+      {% if wishlist_preview %}
+        <div class="product-grid">
+          {% for item in wishlist_preview %}
+            {% set p = item.product %}
+            {% include "_product_card.html" %}
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="color:var(--ink-muted); font-size:0.92rem;">Tap the heart icon on any ornament to curate your bridal trousseau here.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

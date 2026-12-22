@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} — GLOW GEMS{% endblock %}
+
+{% block content %}
+<section class="section-pad-sm">
+  <div class="container">
+    <div class="breadcrumbs" style="color:var(--ink-muted); margin-bottom:1.5rem;">
+      <a href="{{ url_for('home') }}">Home</a> <span>/</span>
+      <a href="{{ url_for('collections', category=product.category) }}">{{ product.category }}</a> <span>/</span>
+      <span style="color:var(--maroon);">{{ product.name }}</span>
+    </div>
+
+    <div class="detail-grid">
+      <div class="detail-image-card">
+        <img src="{{ url_for('static', filename='images/' + product.image) }}" alt="{{ product.name }}" />
+      </div>
+
+      <div class="detail-info">
+        <span class="eyebrow eyebrow-left">{{ product.category }}</span>
+        <h1 class="detail-title">{{ product.name }}</h1>
+        <p style="font-size:0.78rem; color:var(--ink-muted); margin-bottom:1rem;">Product ID: <strong>{{ product.product_id }}</strong></p>
+
+        <div class="detail-price">{{ product.price | inr }}</div>
+        <p style="font-size:0.8rem; color:var(--ink-muted); margin-bottom:1.25rem;">
+          Inclusive of demo taxes · Complimentary insured shipping above {{ free_shipping_threshold | inr }}
+        </p>
+
+        <p style="color:var(--ink-soft); line-height:1.75; margin-bottom:1rem;">{{ product.description }}</p>
+
+        <div class="spec-grid">
+          <div class="spec-item"><span>Purity</span><strong>{{ product.purity }}</strong></div>
+          <div class="spec-item"><span>Approx. Weight</span><strong>{{ "%.1f"|format(product.weight_grams) }} g</strong></div>
+          <div class="spec-item"><span>Finish</span><strong>{{ product.finish }}</strong></div>
+          <div class="spec-item">
+            <span>Availability</span>
+            {% if product.stock <= 0 %}
+              <strong style="color:var(--danger);">Out of Stock</strong>
+            {% elif product.stock <= 3 %}
+              <strong style="color:var(--warning);">Only {{ product.stock }} Left</strong>
+            {% else %}
+              <strong style="color:var(--success);">{{ product.stock }} In Stock</strong>
+            {% endif %}
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:0.85rem; align-items:center; margin-top:1.5rem;">
+          {% if product.stock > 0 %}
+            <div class="qty-stepper" aria-label="Quantity">
+              <button type="button" id="pd-qty-minus" aria-label="Decrease">−</button>
+              <input type="number" id="pd-qty-input" value="1" min="1" max="{{ product.stock }}" readonly />
+              <button type="button" id="pd-qty-plus" aria-label="Increase">+</button>
+            </div>
+            <button type="button" class="btn btn-primary btn-lg" data-add-to-cart="{{ product.product_id }}" data-qty-input="pd-qty-input" style="flex:1; min-width:170px;">
+              Add to Cart
+            </button>
+          {% else %}
+            <button type="button" class="btn btn-primary btn-lg" disabled style="flex:1;">Currently Sold Out</button>
+          {% endif %}
+
+          <button
+            type="button"
+            class="btn btn-outline btn-lg {% if product.product_id in wishlist_ids %}active{% endif %}"
+            data-wishlist-toggle="{{ product.product_id }}"
+            aria-pressed="{{ 'true' if product.product_id in wishlist_ids else 'false' }}"
+          >
+            ♥ {% if product.product_id in wishlist_ids %}Wishlisted{% else %}Wishlist{% endif %}
+          </button>
+        </div>
+
+        <div class="demo-notice" style="margin-top:1.6rem;">
+          <span>✦</span>
+          <div>
+            <strong>Have a Quiz Coupon?</strong> Take our <a href="{{ url_for('quiz') }}" style="text-decoration:underline; font-weight:700;">5-question style quiz</a> to receive a <strong>10% demo discount</strong> automatically saved to your profile.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if related_products %}
+      <div style="margin-top:4.5rem;">
+        <div class="section-header-row">
+          <div>
+            <span class="eyebrow eyebrow-left">Pair It With</span>
+            <h2 class="section-heading">You May Also Cherish</h2>
+          </div>
+          <a href="{{ url_for('collections', category=product.category) }}" class="btn btn-outline btn-sm">More in {{ product.category }}</a>
+        </div>
+        <div class="product-grid">
+          {% for p in related_products %}
+            {% include "_product_card.html" %}
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
